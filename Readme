@@ -1,0 +1,146 @@
+# 🚗 Car Price Prediction with Machine Learning
+
+Predict the resale (selling) price of used cars from features like present
+showroom price, car age, kilometers driven, fuel type, seller type,
+transmission, and ownership history — using regression models built with
+**Pandas**, **Scikit-learn**, and **Matplotlib/Seaborn**.
+
+## 📁 Project Structure
+
+```
+car_price_prediction/
+├── data/
+│   └── car_data.csv          # Raw dataset
+├── outputs/                  # Generated after running main.py
+│   ├── correlation_heatmap.png
+│   ├── model_comparison_r2.png
+│   ├── actual_vs_predicted.png
+│   ├── model_comparison.csv
+│   └── best_car_price_model.pkl
+├── main.py                   # Full ML pipeline
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
+
+## 📊 Dataset
+
+The dataset (`data/car_data.csv`) contains 301 used-car listings with the
+following columns:
+
+| Column          | Description                                   |
+|-----------------|------------------------------------------------|
+| `Car_Name`      | Model name of the car                          |
+| `Year`          | Year the car was purchased                     |
+| `Selling_Price` | Selling price in lakhs (**target variable**)   |
+| `Present_Price` | Current ex-showroom price in lakhs             |
+| `Driven_kms`    | Total kilometers driven                        |
+| `Fuel_Type`     | Petrol / Diesel / CNG                          |
+| `Selling_type`  | Dealer / Individual                            |
+| `Transmission`  | Manual / Automatic                             |
+| `Owner`         | Number of previous owners                      |
+
+## ⚙️ Pipeline Overview
+
+`main.py` runs the full workflow end to end:
+
+1. **Load data** — reads the CSV into a Pandas DataFrame.
+2. **Preprocess** — removes duplicates.
+3. **Feature engineering**
+   - `Car_Age` = current year − `Year` (age is more predictive than raw year)
+   - `Brand` = extracted from `Car_Name` (proxy for brand goodwill)
+   - `Price_Per_Km` = `Present_Price` / `Driven_kms` (depreciation signal)
+4. **Train/test split** — 80/20 split.
+5. **Model training** — trains and compares four regressors:
+   - Linear Regression
+   - Lasso Regression
+   - Decision Tree Regressor
+   - Random Forest Regressor
+6. **Evaluation** — MAE, RMSE, and R² for every model.
+7. **Visualization**
+   - Correlation heatmap of numeric features
+   - Bar chart comparing R² across models
+   - Actual vs. predicted scatter plot for the best model
+8. **Model export** — the best-performing model (highest R²) is saved as a
+   pickled Scikit-learn pipeline (`outputs/best_car_price_model.pkl`),
+   including all preprocessing steps, so it can be reused directly on raw
+   input data.
+
+## 🚀 Getting Started
+
+### 1. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 2. Run the pipeline
+
+```bash
+python main.py --data data/car_data.csv --output-dir outputs
+```
+
+Optional arguments:
+
+| Flag           | Default              | Description                       |
+|----------------|-----------------------|------------------------------------|
+| `--data`       | `data/car_data.csv`  | Path to the input CSV              |
+| `--output-dir` | `outputs`             | Where plots/model/results are saved|
+
+### 3. Check the results
+
+After running, you'll find in `outputs/`:
+- `correlation_heatmap.png` — feature correlations
+- `model_comparison_r2.png` — R² score per model
+- `actual_vs_predicted.png` — best model's prediction accuracy
+- `model_comparison.csv` — MAE / RMSE / R² table for all models
+- `best_car_price_model.pkl` — the saved best model pipeline
+
+## 🧠 Using the Saved Model
+
+```python
+import joblib
+import pandas as pd
+
+model = joblib.load("outputs/best_car_price_model.pkl")
+
+sample = pd.DataFrame([{
+    "Present_Price": 9.85,
+    "Driven_kms": 6900,
+    "Owner": 0,
+    "Car_Age": 8,
+    "Price_Per_Km": 9.85 / 6901,
+    "Brand": "ciaz",
+    "Fuel_Type": "Petrol",
+    "Selling_type": "Dealer",
+    "Transmission": "Manual",
+}])
+
+predicted_price = model.predict(sample)
+print(f"Predicted Selling Price: {predicted_price[0]:.2f} lakhs")
+```
+
+## 📈 Example Results
+
+On this dataset, **Lasso Regression** typically performs best, achieving an
+R² around **0.83**, meaning it explains ~83% of the variance in selling
+price. Results may vary slightly depending on the train/test split.
+
+## 🛠️ Tech Stack
+
+- Python 3.9+
+- Pandas — data manipulation
+- Scikit-learn — regression models, pipelines, preprocessing, metrics
+- Matplotlib / Seaborn — data visualization
+- Joblib — model persistence
+
+## 💡 Real-World Applications
+
+- Used-car marketplaces estimating fair resale value
+- Dealerships pricing trade-ins
+- Insurance companies assessing vehicle value
+- Buyers/sellers negotiating with data-backed price estimates
+
+## 📄 License
+
+This project is provided for educational purposes.
